@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>マーカーAR文字表示</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; font-family: sans-serif; }
+    .info {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.6); color: #fff;
+      padding: 10px 14px; font-size: 14px; z-index: 1;
+      text-align: center;
+    }
+    .status {
+      position: fixed; top: 10px; left: 10px;
+      background: rgba(0,0,0,0.75); color: #0f0;
+      padding: 10px 14px; font-size: 16px; z-index: 2;
+      border-radius: 6px; font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="status" id="status">検出待ち...</div>
+  <div class="info">マーカーをカメラに向けてください / お・あ・さ の3種類</div>
+
+  <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" vr-mode-ui="enabled: false">
+
+    <a-assets>
+      <canvas id="canvas-ohayo"></canvas>
+      <canvas id="canvas-arigatou"></canvas>
+      <canvas id="canvas-sayonara"></canvas>
+    </a-assets>
+
+    <!-- ===== マーカー「お」：おはよう ===== -->
+    <a-marker type="pattern" url="patterns/pattern-marker-ohayo.patt" id="marker-ohayo">
+      <a-image src="#canvas-ohayo" position="0 0.5 0" rotation="-90 0 0"
+               width="1.5" height="0.6" transparent="true"></a-image>
+    </a-marker>
+
+    <!-- ===== マーカー「あ」：ありがとう ===== -->
+    <a-marker type="pattern" url="patterns/pattern-marker-arigatou.patt" id="marker-arigatou">
+      <a-image src="#canvas-arigatou" position="0 0.5 0" rotation="-90 0 0"
+               width="1.5" height="0.6" transparent="true"></a-image>
+    </a-marker>
+
+    <!-- ===== マーカー「さ」：さようなら ===== -->
+    <a-marker type="pattern" url="patterns/pattern-marker-sayonara.patt" id="marker-sayonara">
+      <a-image src="#canvas-sayonara" position="0 0.5 0" rotation="-90 0 0"
+               width="1.5" height="0.6" transparent="true"></a-image>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+    // 日本語テキストをcanvasに描画してテクスチャとして使う
+    function drawTextCanvas(canvasId, text, color) {
+      const canvas = document.getElementById(canvasId);
+      canvas.width = 512;
+      canvas.height = 200;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = 'bold 90px "Yu Gothic", "Meiryo", sans-serif';
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 8;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.strokeText(text, canvas.width / 2, canvas.height / 2);
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+    }
+    drawTextCanvas('canvas-ohayo', 'おはよう', '#ff3366');
+    drawTextCanvas('canvas-arigatou', 'ありがとう', '#3366ff');
+    drawTextCanvas('canvas-sayonara', 'さようなら', '#33aa33');
+
+    const statusEl = document.getElementById('status');
+    const names = {
+      'marker-ohayo': 'お（おはよう）',
+      'marker-arigatou': 'あ（ありがとう）',
+      'marker-sayonara': 'さ（さようなら）'
+    };
+    Object.keys(names).forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('markerFound', () => {
+        statusEl.textContent = '検出成功: ' + names[id];
+      });
+      el.addEventListener('markerLost', () => {
+        statusEl.textContent = '検出待ち...';
+      });
+    });
+  </script>
+</body>
+</html>
